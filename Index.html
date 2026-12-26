@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#FBF6F6; --coral:#D96868; --olive:#6A7E3F; --ink:#4C5C2D;
+          --tint:#F3D3D3; --card:#FFFFFF; --line:#F1E2E2;
+          --shadow:0 1px 2px rgba(76,92,45,.07); }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; }
+  body { font-family:Nunito, system-ui, sans-serif; font-size:14px; line-height:1.4; background:var(--paper); color:var(--ink);
+         font-variant-numeric:tabular-nums; }
+  button, input, select { font:inherit; color:inherit; border:0; background:none; }
+  button { cursor:pointer; }
+  button:active { transform:scale(.97); }
+  svg.i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .app { display:flex; flex-direction:column; height:100%; max-width:520px; margin:0 auto; }
+
+  header { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; }
+  h1 { font-size:18px; font-weight:800; }
+  .month { display:flex; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); }
+  .month button { width:30px; height:30px; font-size:17px; color:var(--olive); }
+  .month span { min-width:70px; text-align:center; font-weight:700; font-size:13px; }
+
+  main { flex:1; overflow-y:auto; padding:0 12px 78px; -webkit-overflow-scrolling:touch; }
+  .view { display:flex; flex-direction:column; gap:10px; animation:rise .2s ease; }
+  @keyframes rise { from { opacity:0; transform:translateY(6px); } }
+  .cols { display:flex; flex-direction:column; gap:10px; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); min-width:0; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; min-height:40px;
+          border-bottom:1px solid var(--line); }
+  .head h2 { font-size:13px; font-weight:800; }
+  .sum { font-weight:800; font-size:13px; }
+  .body { padding:0 12px; }
+  .pad { padding:10px 12px; }
+
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .stats.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .stat { padding:8px 12px; }
+  .stat small { display:block; font-size:10px; font-weight:800; color:var(--olive); text-transform:uppercase; letter-spacing:.05em; }
+  .stat b { display:block; font-size:19px; font-weight:800; line-height:1.35; overflow-wrap:anywhere; }
+  .three .stat b { font-size:16px; }
+  .stat em { display:block; font-style:normal; font-size:11px; color:var(--olive); min-height:16px; }
+  .stat.dark { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .stat.dark small, .stat.dark em { color:var(--tint); }
+  .meter { display:block; height:3px; border-radius:3px; background:rgba(251,246,246,.25); margin:2px 0; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--coral); }
+  .link { font-size:11px; font-weight:800; color:var(--olive); text-decoration:underline; text-underline-offset:2px; }
+  .btn { background:var(--ink); color:var(--paper); border-radius:8px; padding:5px 10px; font-size:12px; font-weight:700; }
+
+  .item { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .grow { flex:1; min-width:0; }
+  .grow b { display:block; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grow small { display:block; color:var(--olive); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .amt { font-weight:800; }
+  .acts { display:flex; gap:4px; }
+  .edit, .del { display:grid; place-items:center; min-width:30px; height:30px; padding:0 6px; border-radius:8px; border:1px solid var(--line);
+                color:var(--olive); font-size:11px; font-weight:800; }
+  .del.sure { background:var(--coral); border-color:var(--coral); color:var(--card); }
+  .empty { padding:14px 4px; text-align:center; color:var(--olive); font-size:13px; }
+
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; padding:8px 0; border-bottom:1px solid var(--line); text-align:center; }
+  .week div { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; color:var(--olive); }
+  .week span { display:flex; align-items:flex-end; justify-content:center; width:100%; height:56px; border-bottom:1px solid var(--line); }
+  .week i { width:60%; max-width:32px; border-radius:4px 4px 0 0; background:var(--olive); }
+  .week b { min-height:15px; color:var(--ink); font-size:11px; }
+  .week .now { color:var(--ink); }
+  .week .now i { background:var(--coral); }
+  .track { height:4px; background:var(--line); border-radius:4px; margin-top:3px; }
+  .track i { display:block; height:100%; background:var(--olive); border-radius:4px; }
+
+  .seg { display:flex; gap:2px; background:var(--line); border-radius:8px; padding:2px; flex:none; }
+  .seg button { flex:1; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700; color:var(--olive); }
+  .seg button.on { background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+  .hb { display:grid; grid-template-columns:48px 1fr 62px; gap:8px; align-items:center; padding:2px 0; font-size:11px; font-weight:700; color:var(--olive); }
+  .hb div i { display:block; height:10px; border-radius:3px; background:var(--olive); }
+  .hb.now { color:var(--ink); }
+  .hb.now div i { background:var(--coral); }
+  .hb span:last-child { text-align:right; color:var(--ink); }
+  .chart { display:block; width:100%; }
+  .donut { display:block; width:150px; height:150px; margin:0 auto 6px; }
+  .legend .row { padding:4px 0; font-size:12px; font-weight:700; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; }
+
+  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; padding:8px; text-align:center; }
+  .cal .wd { font-size:10px; font-weight:800; color:var(--olive); padding:2px 0; }
+  .cal button { aspect-ratio:1/1.1; border-radius:8px; border:1px solid var(--line); font-weight:700; font-size:13px; line-height:1.1; min-width:0; }
+  .cal button small { display:block; font-size:9px; font-weight:700; min-height:10px; }
+  .cal button.spent { background:var(--tint); border-color:var(--tint); }
+  .cal button.over { background:var(--coral); border-color:var(--coral); color:var(--card); }
+  .cal button.today { box-shadow:inset 0 0 0 2px var(--ink); }
+  .cal button.sel { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+
+  nav { display:grid; grid-template-columns:repeat(5,1fr); background:var(--card); border-top:1px solid var(--line);
+        padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  nav button[data-tab] { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; color:#8B9A6B; padding:2px 0; }
+  nav button[data-tab].on { color:var(--ink); }
+  nav .fab { position:fixed; right:max(14px, calc(50% - 246px)); bottom:calc(62px + env(safe-area-inset-bottom)); width:48px; height:48px;
+             display:flex; align-items:center; justify-content:center; border-radius:14px; background:var(--coral); color:var(--card);
+             box-shadow:0 6px 16px rgba(76,92,45,.3); }
+  nav .fab span { display:none; }
+
+  .shade { position:fixed; inset:0; background:rgba(76,92,45,.45); opacity:0; pointer-events:none; transition:.25s; }
+  .shade.open { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; max-width:520px; max-height:92%; margin:0 auto; overflow-y:auto;
+           background:var(--paper); border-radius:16px 16px 0 0; padding:10px 16px 16px; transform:translateY(105%); transition:transform .3s; }
+  .sheet.open { transform:none; }
+  .sheet h2 { font-size:15px; font-weight:800; text-align:center; }
+  .grab { width:36px; height:4px; border-radius:4px; background:var(--tint); margin:0 auto 8px; }
+  #amount { width:100%; text-align:center; font-size:36px; font-weight:800; outline:0; }
+  .field { display:block; width:100%; margin-top:8px; padding:9px 12px; font-size:16px; background:var(--card); border:1px solid var(--line);
+           border-radius:8px; outline-color:var(--olive); }
+  label.cap { display:block; font-size:10px; font-weight:800; color:var(--olive); text-transform:uppercase; letter-spacing:.05em; margin:10px 0 4px; }
+  label.cap + .field, .two .field { margin-top:0; }
+  .two { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; font-weight:700; }
+  .chips button.on { background:var(--olive); border-color:var(--olive); color:var(--paper); }
+  .save { width:100%; margin-top:12px; padding:11px; border-radius:8px; background:var(--ink); color:var(--paper); font-weight:800; font-size:15px; }
+  .save:disabled { opacity:.6; }
+
+  .toast { position:fixed; left:50%; top:12px; transform:translate(-50%,-160%); background:var(--ink); color:var(--card);
+           padding:9px 14px; border-radius:8px; font-weight:700; transition:.3s; max-width:90%; text-align:center; z-index:5; opacity:0; pointer-events:none; }
+  .toast.show { transform:translate(-50%,0); opacity:1; }
+  #splash { position:fixed; inset:0; z-index:10; background:var(--ink); color:var(--paper); display:flex; flex-direction:column;
+            align-items:center; justify-content:center; gap:8px; padding:24px; text-align:center; transition:opacity .4s; }
+  #splash.gone { opacity:0; pointer-events:none; }
+  #splash button { background:var(--coral); border-radius:8px; padding:9px 16px; font-weight:700; }
+
+  @media (max-width: 899px) { body[data-screen=income] nav .fab { display:none; } }
+
+  /* Computer and tablet: use the whole screen, with the menu down the left. */
+  @media (min-width: 900px) {
+    .app { display:grid; max-width:none; grid-template-columns:218px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+    header { grid-area:1 / 2; padding:12px 16px; }
+    main { grid-area:2 / 2; padding:0 16px 16px; }
+    nav { grid-area:1 / 1 / span 2 / 2; display:flex; flex-direction:column; align-items:stretch; gap:2px; border-top:0;
+          border-right:1px solid var(--line); padding:12px 10px; }
+    nav button[data-tab] { flex-direction:row; gap:10px; font-size:14px; padding:8px 10px; border-radius:8px; }
+    nav button[data-tab].on { background:var(--paper); }
+    nav { background:var(--ink); border-right-color:var(--ink); }
+    nav button[data-tab] { color:var(--tint); }
+    nav button[data-tab].on { color:var(--ink); }
+    nav .fab { position:static; order:-1; width:auto; height:36px; gap:6px; margin-bottom:8px; border-radius:8px; box-shadow:var(--shadow);
+               font-size:13px; font-weight:800; }
+    nav .fab span { display:inline; }
+    .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .three .stat b { font-size:19px; }
+    .hb { grid-template-columns:64px 1fr 88px; font-size:12px; }
+    .cal button { aspect-ratio:1.5/1; font-size:15px; }
+    .cal button small { font-size:13px; min-height:18px; }
+
+    /* Big graphs on a computer screen. */
+    .week { gap:14px; }
+    .week div { font-size:13px; gap:4px; }
+    .week span { height:clamp(240px, calc(100vh - 500px), 520px); }
+    .week i { max-width:96px; border-radius:8px 8px 0 0; }
+    .week b { font-size:16px; min-height:22px; }
+    .hb { padding:5px 0; font-size:13px; }
+    .hb div i { height:clamp(16px, 2.8vh, 30px); border-radius:5px; }
+    #overTime .pad { display:flex; flex-direction:column; min-height:clamp(320px, calc(100vh - 230px), 620px); }
+    #overTime .hb { flex:1; }
+    #overTime .pad:has(.hb:nth-child(13)) .hb div i { height:14px; }
+    .donut { width:min(300px, 100%); height:auto; margin-bottom:12px; }
+  }
+  @media (min-width: 1100px) { .cols { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:start; } }
+  @media (min-width: 1280px) { .stats { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<div id="splash"><h1>Money Diary</h1><p id="splashMsg">Opening your diary…</p></div>
+
+<div class="app">
+  <header>
+    <h1 id="title">Money Diary</h1>
+    <div class="month">
+      <button data-act="prev" aria-label="Previous">‹</button><span id="monthLabel"></span><button data-act="next" aria-label="Next">›</button>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav>
+    <button class="fab" data-act="add" aria-label="Add expense"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add expense</span></button>
+    <button data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>Home</button>
+    <button data-tab="stats"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg>Stats</button>
+    <button data-tab="income"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M15.5 15h2"/></svg>Income</button>
+    <button data-tab="calendar"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+    <button data-tab="history"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>History</button>
+  </nav>
+</div>
+
+<div class="shade" id="shade" data-act="close"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h2 id="sheetTitle">Add expense</h2>
+  <input id="amount" inputmode="decimal" placeholder="₹0" aria-label="Amount">
+  <input id="item" class="field" placeholder="What did you buy?" maxlength="200">
+  <label class="cap">Category</label><div class="chips" id="cats"></div>
+  <label class="cap">Paid with</label><div class="chips" id="pays"></div>
+  <label class="cap" for="date">Date</label><input id="date" type="date" class="field">
+  <input id="note" class="field" placeholder="Note (optional)" maxlength="200">
+  <button class="save" id="save" data-act="save">Save expense</button>
+</div>
+<div class="sheet" id="incomeSheet">
+  <div class="grab"></div>
+  <h2 id="incomeTitle">Add income</h2>
+  <label class="cap" for="incMonth">Month</label>
+  <div class="two"><select id="incMonth" class="field"></select><select id="incYear" class="field" aria-label="Year"></select></div>
+  <label class="cap" for="salary">Salary (₹)</label><input id="salary" class="field" inputmode="decimal" placeholder="0">
+  <label class="cap" for="incNote">Note</label><input id="incNote" class="field" placeholder="Optional" maxlength="200">
+  <button class="save" id="saveIncome" data-act="saveIncome">Save income</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const COLORS = ['#4C5C2D','#D96868','#6A7E3F','#F0A8A8','#9BAE72','#A94444','#C9D6AC','#F3D3D3','#2F3A1B','#E88B8B'];
+const state = { data:null, tab:'home', y:0, m:0, view:'Monthly', chart:'Bars', catchart:'Pie', day:null, cat:null, pay:null };
+
+const line = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const PENCIL = line('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>');
+const TRASH = line('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
+
+const pad = n => String(n).padStart(2, '0');
+const iso = (y, m, d) => { const t = new Date(y, m, d); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+const parts = s => { const [y, m, d] = s.split('-').map(Number); return { y, m: m - 1, d }; };
+const money = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+// Short form for small spaces (chart bars and calendar days): ₹370, ₹1.2k.
+const shortMoney = n => !n ? '' : '₹' + (n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : Math.round(n));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const between = (from, to) => state.data.entries.filter(e => e.date >= from && e.date <= to);
+const total = list => Math.round(list.reduce((s, e) => s + e.amount, 0) * 100) / 100;
+const monthEntries = () => between(iso(state.y, state.m, 1), iso(state.y, state.m + 1, 0));
+const newest = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
+// Category icons are shown in the app only; the sheet stores plain category names.
+const KNOWN = ['Food','Groceries','Travel','Home','Bills','Shopping','Fun','Health','Gifts','Other'];
+// Matches "Home", "home" or an older entry with a symbol in front of the name.
+const catName = c => String(c || '').replace(/^[^A-Za-z]+/, '').trim() || 'Other';
+const incomeKey = (y, m) => y + '-' + pad(m + 1);
+const incomeOf = (y, m) => { const x = state.data.income[incomeKey(y, m)]; return x ? x.salary : 0; };
+const yearIncome = y => MONTHS.reduce((s, _, i) => s + incomeOf(y, i), 0);
+const stat = (label, value, sub = '', cls = '') => `<div class="card stat ${cls}"><small>${label}</small><b>${value}</b><em>${sub}</em></div>`;
+const card = (title, aside, body, cls = 'body', id = '') =>
+  `<section class="card"${id ? ` id="${id}"` : ''}><div class="head"><h2>${title}</h2>${aside}</div><div class="${cls}">${body}</div></section>`;
+
+function call(fn, arg) {
+  return new Promise((resolve, reject) => {
+    const run = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    if (arg === undefined) run[fn](); else run[fn](arg);
+  });
+}
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+const fail = err => toast(err && err.message ? err.message : 'Something went wrong.');
+
+async function load() {
+  // google.script.run exists only when Apps Script serves this page.
+  if (typeof google === 'undefined') {
+    $('splashMsg').innerHTML = 'This is the app\'s code file, not the app itself.<br><br>Open the web app link from Apps Script: Deploy, then Manage deployments. The link ends in <b>/exec</b>.';
+    return;
+  }
+  try {
+    const data = await call('getData');
+    const first = !state.data;
+    state.data = data;
+    if (first) {
+      const t = parts(data.today);
+      state.y = t.y; state.m = t.m; state.day = data.today;
+    }
+    render();
+    $('splash').classList.add('gone');
+  } catch (err) {
+    if (state.data) return fail(err);
+    $('splashMsg').innerHTML = esc(err.message || 'Could not open the sheet.') + '<br><br><button data-act="retry">Try again</button>';
+  }
+}
+
+function categories(list) {
+  const sums = {};
+  // "food" and "Food" count as one category.
+  list.forEach(e => {
+    const name = catName(e.category), c = KNOWN.find(k => k.toLowerCase() === name.toLowerCase()) || name;
+    sums[c] = Math.round(((sums[c] || 0) + e.amount) * 100) / 100;
+  });
+  return Object.entries(sums).sort((a, b) => b[1] - a[1]);
+}
+
+function rows(list, editable) {
+  if (!list.length) return '<div class="empty">Nothing here yet</div>';
+  return list.map(e => {
+    const d = parts(e.date);
+    return `<div class="item">
+      <div class="grow"><b>${esc(e.item)}</b><small>${[d.d + ' ' + MONTHS[d.m].slice(0,3), catName(e.category), e.paid].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div class="amt">${money(e.amount)}</div>
+      ${editable ? `<div class="acts"><button class="edit" data-edit="${e.row}" aria-label="Edit">${PENCIL}</button><button class="del" data-del="${e.row}" aria-label="Delete">${TRASH}</button></div>` : ''}</div>`;
+  }).join('');
+}
+
+function categoryBars(cats) {
+  if (!cats.length) return '<div class="empty">No spends yet</div>';
+  return cats.map(([c, v]) => `<div class="item">
+    <div class="grow"><div class="row"><b>${esc(c)}</b><span class="amt">${money(v)}</span></div>
+    <div class="track"><i style="width:${v / cats[0][1] * 100}%"></i></div></div></div>`).join('');
+}
+
+// Sunday to Saturday around today, whichever month is picked above.
+function thisWeek() {
+  const t = parts(state.data.today), dow = new Date(t.y, t.m, t.d).getDay();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((name, i) => {
+    const date = iso(t.y, t.m, t.d - dow + i);
+    return { name, date, sum: total(between(date, date)) };
+  });
+  const list = between(days[0].date, days[6].date);
+  const max = Math.max(1, ...days.map(d => d.sum));
+  const label = d => parts(d).d + ' ' + MONTHS[parts(d).m].slice(0, 3);
+  const graph = `<div class="week">${days.map(d => `<div class="${d.date === state.data.today ? 'now' : ''}">
+    <b>${shortMoney(d.sum)}</b><span><i style="height:${d.sum ? Math.max(8, d.sum / max * 100) : 0}%"></i></span>${d.name}</div>`).join('')}</div>`;
+  return card(`This week · ${label(days[0].date)} – ${label(days[6].date)}`, `<span class="sum">${money(total(list))}</span>`,
+    graph + rows(newest(list)), 'body', 'week');
+}
+
+function home() {
+  const list = monthEntries(), spent = total(list), income = incomeOf(state.y, state.m);
+  const t = parts(state.data.today), dow = new Date(t.y, t.m, t.d).getDay();
+  const today = total(between(state.data.today, state.data.today));
+  const week = total(between(iso(t.y, t.m, t.d - dow), iso(t.y, t.m, t.d - dow + 6)));
+  const year = total(between(iso(state.y, 0, 1), iso(state.y, 11, 31)));
+  const inYear = yearIncome(state.y);
+  const left = Math.round((income - spent) * 100) / 100;
+  const used = income > 0 ? `<span class="meter"><i style="width:${Math.min(100, spent / income * 100)}%"></i></span>${Math.round(spent / income * 100)}% of income` : '';
+  return `<div class="stats">
+      ${stat('Spent in ' + MONTHS[state.m].slice(0, 3), money(spent), used, 'dark')}
+      ${stat('Income', income > 0 ? money(income) : '—', `<button class="link" data-act="income">${income > 0 ? 'Edit' : 'Add income'}</button>`)}
+      ${stat(income > 0 && left < 0 ? 'Over by' : 'Left', income > 0 ? money(Math.abs(left)) : '—')}
+      ${stat('Today', money(today))}
+      ${stat('This week', money(week))}
+      ${stat(state.y, money(year), inYear ? 'of ' + money(inYear) : '')}
+    </div>
+    <div class="cols">${thisWeek()}
+      ${card('By category · ' + MONTHS[state.m], '', categoryBars(categories(list)), 'body', 'where')}</div>`;
+}
+
+function series() {
+  const { y, m, view } = state, today = state.data.today;
+  const make = (label, from, to, now) => ({ label, value: total(between(from, to)), now });
+  const last = new Date(y, m + 1, 0).getDate(), short = MONTHS[m].slice(0, 3);
+  if (view === 'Daily') {
+    return Array.from({ length: last }, (_, i) => make((i + 1) + ' ' + short, iso(y, m, i + 1), iso(y, m, i + 1), iso(y, m, i + 1) === today));
+  }
+  if (view === 'Weekly') {
+    const out = [];
+    for (let start = 1; start <= last;) {
+      const end = Math.min(last, start + 6 - new Date(y, m, start).getDay());
+      const from = iso(y, m, start), to = iso(y, m, end);
+      out.push(make(start + '–' + end, from, to, today >= from && today <= to));
+      start = end + 1;
+    }
+    return out;
+  }
+  if (view === 'Monthly') {
+    return MONTHS.map((n, i) => make(n.slice(0, 3), iso(y, i, 1), iso(y, i + 1, 0), i === m));
+  }
+  return [4, 3, 2, 1, 0].map(k => make(String(y - k), iso(y - k, 0, 1), iso(y - k, 11, 31), k === 0));
+}
+
+function span() {
+  const { y, m, view } = state;
+  if (view === 'Monthly') return [iso(y, 0, 1), iso(y, 11, 31), String(y)];
+  if (view === 'Yearly') return [iso(y - 4, 0, 1), iso(y, 11, 31), (y - 4) + '–' + y];
+  return [iso(y, m, 1), iso(y, m + 1, 0), MONTHS[m] + ' ' + y];
+}
+
+function barChart(data) {
+  const max = Math.max(1, ...data.map(d => d.value));
+  return data.map(d => `<div class="hb ${d.now ? 'now' : ''}"><span>${d.label}</span>
+    <div><i style="width:${d.value / max * 100}%"></i></div><span>${d.value ? money(d.value) : ''}</span></div>`).join('');
+}
+
+function lineChart(data) {
+  const wide = window.innerWidth >= 900;
+  const share = window.innerWidth >= 1100 ? .6 : 1;
+  const W = wide ? Math.max(420, Math.round(($('main').clientWidth - 40) * share) - 24) : 340, H = wide ? Math.max(300, Math.min(520, window.innerHeight - 330)) : 200, L = 14, R = 14, T = 24, B = 24;
+  const max = Math.max(1, ...data.map(d => d.value));
+  const x = i => L + i * (W - L - R) / Math.max(1, data.length - 1);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const points = data.map((d, i) => x(i) + ',' + y(d.value)).join(' ');
+  const every = Math.ceil(data.length / 6);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#F1E2E2"/>
+    <text x="${L}" y="12" font-size="${wide ? 13 : 11}" fill="#6A7E3F">Highest ${money(Math.max(0, ...data.map(d => d.value)))}</text>
+    <polyline points="${points}" fill="none" stroke="#6A7E3F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${data.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.value)}" r="${d.value ? 4 : 2}" fill="${d.now ? '#D96868' : '#6A7E3F'}"/>`).join('')}
+    ${data.map((d, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 6}" font-size="${wide ? 13 : 10}" text-anchor="middle" fill="#4C5C2D">${data.length > 12 ? parseInt(d.label, 10) : d.label}</text>`).join('')}
+  </svg>`;
+}
+
+function pieChart(cats) {
+  const sum = Math.round(cats.reduce((s, c) => s + c[1], 0) * 100) / 100;
+  if (!sum) return '<div class="empty">No spends to share out yet</div>';
+  const R = 60, C = 2 * Math.PI * R;
+  let done = 0;
+  const arcs = cats.map(([, v], i) => {
+    const length = v / sum * C;
+    const arc = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="24"
+      stroke-dasharray="${length} ${C - length}" stroke-dashoffset="${-done}" transform="rotate(-90 80 80)"/>`;
+    done += length;
+    return arc;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 160 160">${arcs}<text x="80" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#4C5C2D">${money(sum)}</text></svg>
+    <div class="legend">${cats.map(([c, v], i) =>
+      `<div class="row"><span><i class="dot" style="background:${COLORS[i % COLORS.length]}"></i>${esc(c)}</span><span>${money(v)} · ${Math.round(v / sum * 100)}%</span></div>`).join('')}</div>`;
+}
+
+const seg = (key, options) => `<div class="seg">${options.map(o =>
+  `<button data-${key}="${o}" class="${state[key] === o ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+
+function stats() {
+  const [from, to, label] = span(), list = between(from, to), cats = categories(list);
+  const overTime = state.chart === 'Line' ? lineChart(series()) : barChart(series());
+  const byCategory = state.catchart === 'Bars' ? categoryBars(cats) : pieChart(cats);
+  return seg('view', ['Daily', 'Weekly', 'Monthly', 'Yearly']) + `<div class="cols">
+    ${card(`${label} · ${money(total(list))}`, seg('chart', ['Bars', 'Line']), overTime, 'pad', 'overTime')}
+    ${card('By category', seg('catchart', ['Pie', 'Bars']), byCategory, state.catchart === 'Bars' ? 'body' : 'pad', 'byCategory')}</div>`;
+}
+
+function incomeView() {
+  const months = MONTHS.map((name, i) => ({ key: incomeKey(state.y, i), name: name + ' ' + state.y, record: state.data.income[incomeKey(state.y, i)] }))
+    .filter(x => x.record && x.record.recorded).reverse();
+  const earned = yearIncome(state.y), spent = total(between(iso(state.y, 0, 1), iso(state.y, 11, 31)));
+  const left = Math.round((earned - spent) * 100) / 100;
+  const list = months.length ? months.map(x => `<div class="item">
+      <div class="grow"><b>${x.name}</b><small>${esc(x.record.note || 'Salary')}</small></div>
+      <div class="amt">${money(x.record.salary)}</div>
+      <div class="acts"><button class="edit" data-incedit="${x.key}" aria-label="Edit income">${PENCIL}</button><button class="del" data-incdel="${x.key}" aria-label="Delete income">${TRASH}</button></div></div>`).join('')
+    : `<div class="empty">No income for ${state.y} yet</div>`;
+  return `<div class="stats three">${stat('Income', money(earned))}${stat('Spent', money(spent))}${stat(left < 0 ? 'Over by' : 'Left', money(Math.abs(left)))}</div>
+    ${card('Income ' + state.y, '<button class="btn" data-act="addIncome">+ Add income</button>', list, 'body', 'incomeList')}`;
+}
+
+function calendar() {
+  const first = new Date(state.y, state.m, 1).getDay(), last = new Date(state.y, state.m + 1, 0).getDate();
+  const daily = incomeOf(state.y, state.m) / last;
+  let cells = ['S','M','T','W','T','F','S'].map(d => `<div class="wd">${d}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= last; d++) {
+    const date = iso(state.y, state.m, d), list = between(date, date), sum = total(list);
+    const cls = [sum > 0 && 'spent', daily > 0 && sum > daily && 'over', date === state.data.today && 'today', date === state.day && 'sel'].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-day="${date}">${d}<small>${shortMoney(sum)}</small></button>`;
+  }
+  const day = parts(state.day), list = between(state.day, state.day);
+  return `<div class="cols"><section class="card"><div class="cal">${cells}</div></section>
+    ${card(day.d + ' ' + MONTHS[day.m], `<span class="sum">${money(total(list))}</span>`, rows(newest(list), true), 'body', 'dayList')}</div>`;
+}
+
+function entriesView() {
+  const list = newest(monthEntries());
+  return card(`${list.length} ${list.length === 1 ? 'entry' : 'entries'}`, `<span class="sum">${money(total(list))}</span>`, rows(list, true));
+}
+
+function render() {
+  const views = { home, stats, income: incomeView, calendar, history: entriesView };
+  const titles = { home:'Money Diary', stats:'Stats', income:'Income', calendar:'Calendar', history:'History' };
+  $('title').textContent = titles[state.tab];
+  // Income is listed a year at a time, so the arrows step by year there.
+  $('monthLabel').textContent = state.tab === 'income' ? state.y : MONTHS[state.m].slice(0, 3) + ' ' + state.y;
+  document.body.dataset.screen = state.tab;
+  $('main').innerHTML = `<div class="view">${views[state.tab]()}</div>`;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+}
+
+function chips() {
+  $('cats').innerHTML = state.data.categories.map(c => `<button data-cat="${esc(c)}" class="${c === state.cat ? 'on' : ''}">${esc(c)}</button>`).join('');
+  $('pays').innerHTML = state.data.payments.map(p => `<button data-pay="${esc(p)}" class="${p === state.pay ? 'on' : ''}">${esc(p)}</button>`).join('');
+}
+
+const saveLabel = () => state.editing ? 'Update expense' : 'Save expense';
+
+// Pass an entry to edit it; leave it out to add a new one.
+function openSheet(open, entry) {
+  if (open) {
+    const wasEditing = state.editing;
+    state.editing = entry || null;
+    if (entry) {
+      state.cat = entry.category; state.pay = entry.paid;
+    } else {
+      if (wasEditing) state.cat = state.pay = null;
+      state.cat = state.cat || state.data.categories[0];
+      state.pay = state.pay || state.data.payments[0];
+    }
+    $('amount').value = entry ? entry.amount : '';
+    $('item').value = entry ? entry.item : '';
+    $('note').value = entry ? entry.note : '';
+    $('date').value = entry ? entry.date : state.tab === 'calendar' ? state.day : state.data.today;
+    $('sheetTitle').textContent = entry ? 'Edit expense' : 'Add expense';
+    $('save').textContent = saveLabel();
+    chips();
+  }
+  $('sheet').classList.toggle('open', open);
+  $('shade').classList.toggle('open', open);
+  if (!open) document.activeElement.blur();
+}
+
+function goTo(y, m) {
+  state.y = y; state.m = m;
+  const today = parts(state.data.today);
+  state.day = today.y === y && today.m === m ? state.data.today : iso(y, m, 1);
+}
+
+async function save() {
+  const amount = Number($('amount').value.replace(/[₹,\s]/g, ''));
+  if (!(amount > 0)) return toast('Enter an amount first.');
+  const date = $('date').value;
+  if (!date) return toast('Pick a date.');
+  $('save').disabled = true;
+  $('save').textContent = 'Saving…';
+  const editing = state.editing;
+  try {
+    const values = { amount, date, item:$('item').value, note:$('note').value, category:state.cat, paid:state.pay };
+    state.data = editing ? await call('updateExpense', { entry:editing, values }) : await call('addExpense', values);
+    const d = parts(date);
+    state.y = d.y; state.m = d.m; state.day = date;
+    openSheet(false);
+    render();
+    toast((editing ? 'Updated ' : 'Saved ') + money(amount));
+  } catch (err) {
+    fail(err);
+    // The row no longer matches what was opened, so fetch it again.
+    if (editing && /changed in the sheet/.test(err.message)) { openSheet(false); load(); }
+  }
+  $('save').disabled = false;
+  $('save').textContent = saveLabel();
+}
+
+// The first tap turns the bin into "Delete?"; a second tap goes ahead.
+function confirmed(button) {
+  if (button.classList.contains('sure')) return true;
+  button.classList.add('sure');
+  button.textContent = 'Delete?';
+  setTimeout(() => { button.classList.remove('sure'); button.innerHTML = TRASH; }, 3000);
+  return false;
+}
+
+async function remove(button) {
+  if (!confirmed(button)) return;
+  const entry = state.data.entries.find(e => e.row === Number(button.dataset.del));
+  button.disabled = true;
+  try {
+    state.data = await call('deleteExpense', entry);
+    render();
+    toast('Deleted');
+  } catch (err) {
+    fail(err);
+    load();
+  }
+}
+
+// What the app currently shows for a month, or null when it has no income.
+function incomeRecord(key) {
+  const x = state.data.income[key];
+  return x && x.recorded ? { month:key, salary:x.salary, note:x.note } : null;
+}
+
+// Opens the form for a month: editing if it has income, adding if not.
+function openIncome(open, key) {
+  if (open) {
+    const old = state.incomeOld = incomeRecord(key);
+    const [y, m] = key.split('-').map(Number);
+    const thisYear = parts(state.data.today).y;
+    const years = [...new Set([y, ...[-2, -1, 0, 1, 2, 3].map(k => thisYear + k)])].sort();
+    $('incMonth').innerHTML = MONTHS.map((n, i) => `<option value="${i + 1}">${n}</option>`).join('');
+    $('incYear').innerHTML = years.map(v => `<option>${v}</option>`).join('');
+    $('incMonth').value = m;
+    $('incYear').value = y;
+    $('salary').value = old ? old.salary : '';
+    $('incNote').value = old ? old.note : '';
+    $('incomeTitle').textContent = old ? 'Edit income' : 'Add income';
+  }
+  $('incomeSheet').classList.toggle('open', open);
+  $('shade').classList.toggle('open', open);
+  if (!open) document.activeElement.blur();
+}
+
+// For "Add income": the picked month, or else the first month of that year without income.
+function freeMonth() {
+  const picked = incomeKey(state.y, state.m);
+  if (!incomeRecord(picked)) return picked;
+  return MONTHS.map((_, i) => incomeKey(state.y, i)).find(k => !incomeRecord(k)) || picked;
+}
+
+async function submitIncome() {
+  const salary = Number($('salary').value.replace(/[₹,\s]/g, ''));
+  if (!(salary > 0)) return toast('Enter an amount first.');
+  const month = $('incYear').value + '-' + pad($('incMonth').value);
+  const original = state.incomeOld;
+  $('saveIncome').disabled = true;
+  $('saveIncome').textContent = 'Saving…';
+  try {
+    state.data = await call('saveIncome', { month, salary, note:$('incNote').value, original });
+    const d = parts(month + '-01');
+    goTo(d.y, d.m);
+    openIncome(false);
+    render();
+    toast(original ? 'Income updated' : 'Income added');
+  } catch (err) {
+    fail(err);
+    if (/changed in the sheet/.test(err.message)) { openIncome(false); load(); }
+  }
+  $('saveIncome').disabled = false;
+  $('saveIncome').textContent = 'Save income';
+}
+
+async function removeIncome(button) {
+  if (!confirmed(button)) return;
+  button.disabled = true;
+  try {
+    state.data = await call('deleteIncome', incomeRecord(button.dataset.incdel));
+    render();
+    toast('Income deleted');
+  } catch (err) {
+    fail(err);
+    load();
+  }
+}
+
+function move(step) {
+  const d = new Date(state.y, state.m + step * (state.tab === 'income' ? 12 : 1), 1);
+  goTo(d.getFullYear(), d.getMonth());
+  render();
+}
+
+document.addEventListener('click', event => {
+  const el = event.target.closest('button, .shade');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.act === 'retry') { $('splashMsg').textContent = 'Opening your diary…'; return load(); }
+  if (!state.data) return;
+  if (d.tab) { state.tab = d.tab; render(); $('main').scrollTop = 0; }
+  else if (d.view) { state.view = d.view; render(); }
+  else if (d.chart) { state.chart = d.chart; render(); }
+  else if (d.catchart) { state.catchart = d.catchart; render(); }
+  else if (d.day) { state.day = d.day; render(); }
+  else if (d.cat) { state.cat = d.cat; chips(); }
+  else if (d.pay) { state.pay = d.pay; chips(); }
+  else if (d.edit) openSheet(true, state.data.entries.find(e => e.row === Number(d.edit)));
+  else if (d.del) remove(el);
+  else if (d.incedit) openIncome(true, d.incedit);
+  else if (d.incdel) removeIncome(el);
+  else if (d.act === 'add') openSheet(true);
+  else if (d.act === 'close') { openSheet(false); openIncome(false); }
+  else if (d.act === 'save') save();
+  else if (d.act === 'income') openIncome(true, incomeKey(state.y, state.m));
+  else if (d.act === 'addIncome') openIncome(true, freeMonth());
+  else if (d.act === 'saveIncome') submitIncome();
+  else if (d.act === 'prev') move(-1);
+  else if (d.act === 'next') move(1);
+});
+
+// Reopening the app picks up anything changed in the sheet meanwhile.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.data) load(); });
+window.addEventListener('resize', () => { if (state.data && state.tab === 'stats') render(); });
+load();
+</script>
+</body>
+</html>

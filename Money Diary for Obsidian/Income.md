@@ -1,0 +1,30 @@
+[[Dashboard]] | [[Calendar]] | [[Expenses]] | [[Income]] | [[Details]]
+
+Type each month's income after `income::`, or save it from the [[Dashboard]].
+
+## Months
+
+- [month:: 2026-01] [income:: ]
+- [month:: 2026-02] [income:: ]
+- [month:: 2026-03] [income:: ]
+- [month:: 2026-04] [income:: ]
+- [month:: 2026-05] [income:: ]
+- [month:: 2026-06] [income:: ]
+- [month:: 2026-07] [income:: ]
+- [month:: 2026-08] [income:: ]
+- [month:: 2026-09] [income:: ]
+- [month:: 2026-10] [income:: ]
+- [month:: 2026-11] [income:: ]
+- [month:: 2026-12] [income:: 75000]
+- [month:: 2027-01] [income:: 75000]
+- [month:: 2027-02] [income:: ]
+- [month:: 2027-03] [income:: ]
+- [month:: 2027-04] [income:: ]
+- [month:: 2027-05] [income:: ]
+- [month:: 2027-06] [income:: ]
+- [month:: 2027-07] [income:: ]
+- [month:: 2027-08] [income:: ]
+- [month:: 2027-09] [income:: ]
+- [month:: 2027-10] [income:: ]
+- [month:: 2027-11] [income:: ]
+- [month:: 2027-12] [income:: ]
